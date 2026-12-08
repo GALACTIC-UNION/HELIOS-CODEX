@@ -1,6 +1,11 @@
 import { X, Copy, Check } from 'lucide-react';
 import { useState } from 'react';
-import { RAW_PROTOCOL_SPEC, SECURITY_LAYERS } from '../data/protocolData';
+import {
+  RAW_CONTRIBUTING,
+  RAW_PROTOCOL_SPEC,
+  RAW_SECURITY_POLICY,
+  SECURITY_LAYERS,
+} from '../data/protocolData';
 
 interface SecurityGovernanceSectionProps {
   onOpenSpecDrawer: () => void;
@@ -77,6 +82,14 @@ export function SecurityGovernanceSection({ onOpenSpecDrawer }: SecurityGovernan
   );
 }
 
+type DocKey = 'spec' | 'security' | 'contributing';
+
+const DOCS_MAP: Record<DocKey, { filename: string; content: string }> = {
+  spec: { filename: 'PROTOCOL_SPEC.md', content: RAW_PROTOCOL_SPEC },
+  security: { filename: '.github/SECURITY.md', content: RAW_SECURITY_POLICY },
+  contributing: { filename: '.github/CONTRIBUTING.md', content: RAW_CONTRIBUTING },
+};
+
 interface SpecDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -84,12 +97,15 @@ interface SpecDrawerProps {
 
 export function SpecDrawer({ isOpen, onClose }: SpecDrawerProps) {
   const [copied, setCopied] = useState(false);
+  const [activeDoc, setActiveDoc] = useState<DocKey>('spec');
 
   if (!isOpen) return null;
 
+  const currentDoc = DOCS_MAP[activeDoc];
+
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(RAW_PROTOCOL_SPEC);
+      await navigator.clipboard.writeText(currentDoc.content);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -108,10 +124,10 @@ export function SpecDrawer({ isOpen, onClose }: SpecDrawerProps) {
         <div className="flex items-center justify-between gap-4 border-b border-[#E6E2D8] bg-white px-6 py-4">
           <div>
             <h2 id="spec-drawer-title" className="font-display text-lg font-semibold text-[#171614]">
-              PROTOCOL_SPEC.md
+              {currentDoc.filename}
             </h2>
             <p className="text-xs text-[#57534E]">
-              GALACTIC-UNION/HELIOS-CODEX · Specification v1.0
+              GALACTIC-UNION/HELIOS-CODEX · Repository Documentation
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -143,9 +159,33 @@ export function SpecDrawer({ isOpen, onClose }: SpecDrawerProps) {
           </div>
         </div>
 
+        <div className="border-b border-[#E6E2D8] bg-[#FAF9F6] px-6 py-2.5">
+          <div className="flex items-center gap-1 rounded-md bg-[#EFECE4] p-1 w-fit" role="tablist" aria-label="Repository documents">
+            {(['spec', 'security', 'contributing'] as DocKey[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={activeDoc === key}
+                onClick={() => {
+                  setActiveDoc(key);
+                  setCopied(false);
+                }}
+                className={`cursor-pointer rounded px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  activeDoc === key
+                    ? 'bg-white text-[#171614] shadow-xs'
+                    : 'text-[#57534E] hover:text-[#171614]'
+                }`}
+              >
+                {DOCS_MAP[key].filename}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex-1 overflow-y-auto p-6">
           <pre className="whitespace-pre-wrap rounded-lg border border-[#E6E2D8] bg-white p-5 font-mono text-xs leading-relaxed text-[#171614]">
-            {RAW_PROTOCOL_SPEC}
+            {currentDoc.content}
           </pre>
         </div>
       </div>

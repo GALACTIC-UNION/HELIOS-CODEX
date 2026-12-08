@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Landmark } from 'lucide-react';
 import { HERO_METRICS } from '../data/protocolData';
+import heroReserveImg from '../assets/images/helios_sovereign_reserve_1796741817092.jpg';
 
 interface HeroSectionProps {
   onOpenSpecDrawer: () => void;
@@ -48,7 +49,7 @@ export function HeroSection({ onOpenSpecDrawer }: HeroSectionProps) {
             <figure className="h-full overflow-hidden rounded-lg border border-[#E6E2D8] bg-[#EFECE4]">
               {!imageError ? (
                 <img
-                  src="/src/assets/images/helios_sovereign_reserve_1796741817092.jpg"
+                  src={heroReserveImg}
                   alt="Monumental sunlit limestone and bronze sovereign reserve atrium representing HELIOS collateral custody"
                   referrerPolicy="no-referrer"
                   onError={() => setImageError(true)}

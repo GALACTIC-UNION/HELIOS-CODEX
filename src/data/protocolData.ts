@@ -351,3 +351,52 @@ Voting power: 1 CODEX = 1 vote (quadratic voting for large holders)
 3. zk-SNARK proof-of-reserves published hourly
 4. Formal verification of all DAEDALUS-deployed contracts
 5. ORACULUM adversarial fuzzing on every upgrade`;
+
+export const FIVE_YEAR_TARGETS = [
+  { metric: 'HELIOS Supply', target: '$500B – $1T' },
+  { metric: 'CODEX Market Cap', target: '$500B+ at $0.50/token' },
+  { metric: 'Collateral Value', target: '$1T – $2T RWA' },
+  { metric: 'Total Value Locked (TVL)', target: '$500B+' },
+  { metric: 'Daily Volume', target: '$50B+' },
+  { metric: 'CODEX Holders', target: '500M+ wallets' },
+];
+
+export const RAW_SECURITY_POLICY = `# Security Policy
+
+## Supported Versions
+- latest: Supported
+
+## Reporting a Vulnerability
+HELIOS CODEX takes security seriously. We operate on a $1T+ collateral protocol — every vulnerability matters.
+
+DO NOT open a public GitHub issue for security vulnerabilities.
+Please report to: security@galactic-union.org
+
+We will respond within 24 hours. Critical vulnerabilities may be eligible for our bug bounty program.
+
+## Quantum Security
+The VULCAN protocol implements post-quantum cryptography across all sensitive operations. See GALACTIC-UNION/HELIOS-VULCAN for details.`;
+
+export const RAW_CONTRIBUTING = `# Contributing to HELIOS CODEX
+
+Thank you for your interest in contributing to the world's first God-tier sovereign stablecoin protocol.
+
+## Development Process
+1. Fork the relevant repository
+2. Create a feature branch (git checkout -b feat/your-feature)
+3. Commit changes (git commit -m 'feat: add feature')
+4. Push to branch (git push origin feat/your-feature)
+5. Open a Pull Request
+
+## Commit Convention (Conventional Commits)
+- feat: new feature
+- fix: bug fix
+- docs: documentation
+- security: security patch
+- perf: performance improvement
+- refactor: code refactoring
+- test: adding tests
+- chore: maintenance
+
+## Code Owners
+* @KOSASIH`;

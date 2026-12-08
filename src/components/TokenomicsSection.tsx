@@ -3,6 +3,7 @@ import {
   CODEX_DISTRIBUTION,
   CODEX_PARAMETERS,
   FEE_SCHEDULE,
+  FIVE_YEAR_TARGETS,
   HELIOS_PARAMETERS,
   REVENUE_DISTRIBUTION,
 } from '../data/protocolData';
@@ -12,6 +13,7 @@ type TokenTab = 'helios' | 'codex' | 'revenue';
 export function TokenomicsSection() {
   const [activeTab, setActiveTab] = useState<TokenTab>('helios');
   const [codexHoldings, setCodexHoldings] = useState<string>('1000000');
+  const [heliosSupplyBillions, setHeliosSupplyBillions] = useState<number>(500);
 
   const votingCalculation = useMemo(() => {
     const raw = Number(codexHoldings.replace(/[^0-9.]/g, ''));
@@ -205,57 +207,106 @@ export function TokenomicsSection() {
           )}
 
           {activeTab === 'revenue' && (
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-              <div className="overflow-x-auto rounded-lg border border-[#E6E2D8] bg-[#FAF9F6] lg:col-span-7">
-                <div className="border-b border-[#E6E2D8] px-6 py-4">
-                  <h3 className="text-sm font-semibold text-[#171614]">
-                    Protocol Fee Schedule (Projected $5B+ Year 5 Revenue)
-                  </h3>
-                </div>
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#E6E2D8] bg-[#F3F0EA] text-xs font-semibold text-[#57534E]">
-                    <tr>
-                      <th className="px-6 py-3">Fee Type</th>
-                      <th className="px-6 py-3 text-right">Rate</th>
-                      <th className="px-6 py-3">Destination</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E6E2D8]">
-                    {FEE_SCHEDULE.map((fee) => (
-                      <tr key={fee.feeType} className="hover:bg-[#F3F0EA]/60">
-                        <td className="px-6 py-3.5 font-medium text-[#171614]">{fee.feeType}</td>
-                        <td className="px-6 py-3.5 text-right font-mono text-[#171614] tabular-nums">
-                          {fee.rate}
-                        </td>
-                        <td className="px-6 py-3.5 text-[#57534E]">{fee.destination}</td>
+            <div className="space-y-8">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                <div className="overflow-x-auto rounded-lg border border-[#E6E2D8] bg-[#FAF9F6] lg:col-span-7">
+                  <div className="border-b border-[#E6E2D8] px-6 py-4">
+                    <h3 className="text-sm font-semibold text-[#171614]">
+                      Protocol Fee Schedule (Projected $5B+ Year 5 Revenue at $500B Supply)
+                    </h3>
+                  </div>
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-[#E6E2D8] bg-[#F3F0EA] text-xs font-semibold text-[#57534E]">
+                      <tr>
+                        <th className="px-6 py-3">Fee Type</th>
+                        <th className="px-6 py-3 text-right">Rate</th>
+                        <th className="px-6 py-3">Destination</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-[#E6E2D8]">
+                      {FEE_SCHEDULE.map((fee) => (
+                        <tr key={fee.feeType} className="hover:bg-[#F3F0EA]/60">
+                          <td className="px-6 py-3.5 font-medium text-[#171614]">{fee.feeType}</td>
+                          <td className="px-6 py-3.5 text-right font-mono text-[#171614] tabular-nums">
+                            {fee.rate}
+                          </td>
+                          <td className="px-6 py-3.5 text-[#57534E]">{fee.destination}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="rounded-lg border border-[#E6E2D8] bg-[#FAF9F6] p-6 lg:col-span-5">
+                  <h3 className="text-sm font-semibold text-[#171614]">
+                    Protocol Revenue Distribution
+                  </h3>
+                  <p className="mt-1.5 text-xs text-[#57534E]">
+                    Net protocol fees route autonomously per Protocol Specification §4.
+                  </p>
+
+                  <div className="mt-4 border-t border-[#E6E2D8] pt-4">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <label htmlFor="supply-projection-slider" className="font-medium text-[#57534E]">
+                        Circulating HELIOS Supply
+                      </label>
+                      <span className="font-mono font-semibold text-[#171614] tabular-nums">
+                        ${heliosSupplyBillions}B
+                      </span>
+                    </div>
+                    <input
+                      id="supply-projection-slider"
+                      type="range"
+                      min={50}
+                      max={1000}
+                      step={50}
+                      value={heliosSupplyBillions}
+                      onChange={(e) => setHeliosSupplyBillions(Number(e.target.value))}
+                      className="mt-2 h-1.5 w-full cursor-pointer accent-[#78350F]"
+                    />
+                    <p className="mt-2 font-mono text-xs text-[#57534E] tabular-nums">
+                      Est. Annual Protocol Revenue (1% net capture):{' '}
+                      <span className="font-semibold text-[#78350F]">
+                        ${(heliosSupplyBillions * 0.01).toFixed(2)}B / yr
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="mt-5 space-y-4">
+                    {REVENUE_DISTRIBUTION.map((item) => {
+                      const annualPoolB = heliosSupplyBillions * 0.01 * (item.sharePct / 100);
+                      return (
+                        <div key={item.recipient}>
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-[#171614]">{item.recipient}</span>
+                            <span className="font-mono font-semibold text-[#171614] tabular-nums">
+                              {item.sharePct}% (${annualPoolB.toFixed(2)}B)
+                            </span>
+                          </div>
+                          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#E6E2D8]">
+                            <div
+                              className="h-full bg-[#78350F]"
+                              style={{ width: `${item.sharePct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
-              <div className="rounded-lg border border-[#E6E2D8] bg-[#FAF9F6] p-6 lg:col-span-5">
+              <div className="rounded-lg border border-[#E6E2D8] bg-[#FAF9F6] p-6">
                 <h3 className="text-sm font-semibold text-[#171614]">
-                  Protocol Revenue Distribution
+                  5-Year Protocol Targets
                 </h3>
-                <p className="mt-1.5 text-xs text-[#57534E]">
-                  Net protocol fees route autonomously per Protocol Specification §4.
-                </p>
-                <div className="mt-5 space-y-4">
-                  {REVENUE_DISTRIBUTION.map((item) => (
-                    <div key={item.recipient}>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-[#171614]">{item.recipient}</span>
-                        <span className="font-mono font-semibold text-[#171614] tabular-nums">
-                          {item.sharePct}%
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#E6E2D8]">
-                        <div
-                          className="h-full bg-[#78350F]"
-                          style={{ width: `${item.sharePct}%` }}
-                        />
-                      </div>
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {FIVE_YEAR_TARGETS.map((item) => (
+                    <div key={item.metric} className="border-t border-[#E6E2D8] pt-3">
+                      <p className="text-xs text-[#57534E]">{item.metric}</p>
+                      <p className="mt-1 font-mono text-sm font-semibold text-[#171614] tabular-nums">
+                        {item.target}
+                      </p>
                     </div>
                   ))}
                 </div>

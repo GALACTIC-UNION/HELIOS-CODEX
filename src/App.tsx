@@ -26,7 +26,7 @@ export function App() {
           <div>
             <span className="font-medium text-[#171614]">GALACTIC-UNION · HELIOS CODEX</span>
             <span className="mx-2" aria-hidden="true">·</span>
-            <span>MIT License · Not financial advice</span>
+            <span>MIT License · Copyright (c) 2026 KOSASIH</span>
           </div>
           <div className="flex items-center gap-6">
             <a
